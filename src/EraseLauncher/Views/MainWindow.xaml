@@ -20,701 +20,688 @@
     </Window.InputBindings>
 
     <!-- The 16px margin leaves room for the window shadow. -->
-    <Grid Margin="16">
-        <Border CornerRadius="18" Background="{StaticResource Brush.Background}">
-            <Border.Effect>
-                <DropShadowEffect BlurRadius="24" ShadowDepth="4" Direction="270" Opacity="0.55" Color="#000000" />
-            </Border.Effect>
-        </Border>
+    <Viewbox StretchDirection="DownOnly">
+        <Grid Width="1040" Height="640" Margin="16">
+            <Border CornerRadius="18" Background="{StaticResource Brush.Background}">
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="24" ShadowDepth="4" Direction="270" Opacity="0.55" Color="#000000" />
+                </Border.Effect>
+            </Border>
 
-        <Grid>
-            <Grid.Clip>
-                <RectangleGeometry Rect="0,0,1040,640" RadiusX="18" RadiusY="18" />
-            </Grid.Clip>
+            <Grid>
+                <Grid.Clip>
+                    <RectangleGeometry Rect="0,0,1040,640" RadiusX="18" RadiusY="18" />
+                </Grid.Clip>
 
-            <Border Background="{StaticResource Brush.Background}" />
-            <Border CornerRadius="18" BorderThickness="1" BorderBrush="{StaticResource Brush.LineStrong}" IsHitTestVisible="False" Panel.ZIndex="10" />
-            <Grid x:Name="Shell">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="68" />
-                    <RowDefinition Height="*" />
-                </Grid.RowDefinitions>
+                <Border Background="{StaticResource Brush.Background}" />
+                <Border CornerRadius="18" BorderThickness="1" BorderBrush="{StaticResource Brush.LineStrong}" IsHitTestVisible="False" Panel.ZIndex="10" />
+                <Grid x:Name="Shell">
+                    <Grid.Style>
+                        <Style TargetType="Grid">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsDialogOpen}" Value="True">
+                                    <Setter Property="IsEnabled" Value="False" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Grid.Style>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="68" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
 
-                <!-- Title bar -->
-                <Grid Background="Transparent" MouseLeftButtonDown="TitleBar_OnMouseLeftButtonDown">
-                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Left" Margin="24,0,0,0">
-                        <Border Width="32" Height="32" CornerRadius="9" BorderBrush="{StaticResource Brush.LineStrong}" BorderThickness="1">
-                            <Border.Background>
-                                <ImageBrush ImageSource="pack://application:,,,/Assets/erase-logo.jpg" Stretch="UniformToFill" Viewbox="0.25,0.25,0.5,0.5" />
-                            </Border.Background>
-                        </Border>
-                        <TextBlock Text="Erase" Style="{StaticResource Text.Title}" FontSize="16" Margin="12,0,0,1" VerticalAlignment="Center" />
-                        <TextBlock Text="Launcher" Style="{StaticResource Text.Label}" FontSize="13" Margin="6,1,0,0" VerticalAlignment="Center" />
-                    </StackPanel>
-
-                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Orientation="Horizontal">
-                        <RadioButton Style="{StaticResource NavItem}" GroupName="Nav"
-                            IsChecked="{Binding IsHome}" AutomationProperties.Name="Home">
-                            <StackPanel Orientation="Horizontal">
-                                <ContentControl Style="{StaticResource Icon}" Tag="{StaticResource Icon.Home}" Width="16" Height="16" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" />
-                                <TextBlock Text="Home" Margin="8,0,0,0" VerticalAlignment="Center" />
-                            </StackPanel>
-                        </RadioButton>
-                        <RadioButton Style="{StaticResource NavItem}" GroupName="Nav"
-                            IsChecked="{Binding IsVersions}" AutomationProperties.Name="Versions">
-                            <StackPanel Orientation="Horizontal">
-                                <ContentControl Style="{StaticResource Icon}" Tag="{StaticResource Icon.Layers}" Width="16" Height="16" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" />
-                                <TextBlock Text="Versions" Margin="8,0,0,0" VerticalAlignment="Center" />
-                            </StackPanel>
-                        </RadioButton>
-                        <RadioButton Style="{StaticResource NavItem}" GroupName="Nav"
-                            IsChecked="{Binding IsSettings}" AutomationProperties.Name="Settings">
-                            <StackPanel Orientation="Horizontal">
-                                <ContentControl Style="{StaticResource Icon}" Tag="{StaticResource Icon.Settings}" Width="16" Height="16" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" />
-                                <TextBlock Text="Settings" Margin="8,0,0,0" VerticalAlignment="Center" />
-                            </StackPanel>
-                        </RadioButton>
-                        <RadioButton Style="{StaticResource NavItem}" GroupName="Nav"
-                            Visibility="{Binding HasInstallSession, Converter={StaticResource BooleanToVisibilityConverter}}"
-                            IsChecked="{Binding IsInstallation}" AutomationProperties.Name="Install">
-                            <StackPanel Orientation="Horizontal">
-                                <ContentControl Style="{StaticResource Icon}" Tag="{StaticResource Icon.Download}" Width="16" Height="16" Foreground="{StaticResource Brush.Accent}" />
-                                <TextBlock Text="{Binding InstallTabText}" Margin="8,0,0,0" VerticalAlignment="Center" FontFamily="{StaticResource Font.Body}" />
-                            </StackPanel>
-                        </RadioButton>
-                    </StackPanel>
-
-                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,18,0">
-                        <Button Style="{StaticResource Button.Icon}" Click="Minimize_OnClick" ToolTip="Minimize">
-                            <ContentControl Style="{StaticResource Icon}" Tag="{StaticResource Icon.Minus}" Width="16" Height="16" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
-                        </Button>
-                        <Button Style="{StaticResource Button.WindowClose}" Click="Close_OnClick" ToolTip="Close" Margin="4,0,0,0">
-                            <ContentControl Style="{StaticResource Icon}" Tag="{StaticResource Icon.Close}" Width="16" Height="16" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
-                        </Button>
-                    </StackPanel>
-                </Grid>
-
-                <Grid Grid.Row="1" Margin="24,4,24,24">
-                    <!-- HOME -->
-                    <Grid Style="{StaticResource Page}" Visibility="{Binding IsHome, Converter={StaticResource BooleanToVisibilityConverter}}">
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="*" />
-                            <RowDefinition Height="Auto" />
-                        </Grid.RowDefinitions>
-                        <Grid>
-                            <Border CornerRadius="14">
+                    <!-- Title bar -->
+                    <Grid Background="Transparent" MouseLeftButtonDown="TitleBar_OnMouseLeftButtonDown">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Left" Margin="24,0,0,0">
+                            <Border Width="32" Height="32" CornerRadius="9" BorderBrush="{StaticResource Brush.LineStrong}" BorderThickness="1">
                                 <Border.Background>
-                                    <ImageBrush ImageSource="pack://application:,,,/Assets/duel.jpg" Stretch="UniformToFill" />
+                                    <ImageBrush ImageSource="pack://application:,,,/Assets/erase-logo.jpg" Stretch="UniformToFill" Viewbox="0.25,0.25,0.5,0.5" />
                                 </Border.Background>
-                                <Border CornerRadius="14" Background="{StaticResource SceneShade}" />
                             </Border>
-                            <StackPanel Margin="40,24" VerticalAlignment="Center" HorizontalAlignment="Left" Width="440">
-                                <TextBlock Text="Minecraft Bedrock" Style="{StaticResource Text.Title}" FontSize="18" />
-                                <TextBlock Text="{Binding InstalledVersionText}" Style="{StaticResource Text.Hero}" Margin="0,8,0,0" />
-                                <TextBlock Text="{Binding InstalledDetail}" Style="{StaticResource Text.Body}" FontSize="15" Margin="0,8,0,0" Foreground="#F2F4F7" />
-                                <StackPanel Orientation="Horizontal" Margin="0,28,0,0">
-                                    <Button Style="{StaticResource Button.Primary}" Visibility="{Binding HasInstalledMinecraft, Converter={StaticResource BooleanToVisibilityConverter}}" Height="48" MinWidth="168" Padding="22,0" Command="{Binding PlayCommand}">
-                                        <StackPanel Orientation="Horizontal">
-                                            <ContentControl Style="{StaticResource Icon.Filled}" Tag="{StaticResource Icon.Play}" Width="14" Height="14" Foreground="{StaticResource Brush.AccentInk}" />
-                                            <TextBlock Text="Play" FontSize="15" Margin="10,0,0,0" VerticalAlignment="Center" />
-                                        </StackPanel>
-                                    </Button>
-                                    <Button Height="48" Padding="20,0"
-                                        Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:LauncherPage.Versions}" AutomationProperties.Name="Versions">
-                                        <Button.Style>
-                                            <Style TargetType="Button" BasedOn="{StaticResource Button.Glass}">
-                                                <Setter Property="Margin" Value="12,0,0,0" />
-                                                <Style.Triggers>
-                                                    <DataTrigger Binding="{Binding HasInstalledMinecraft}" Value="False">
-                                                        <Setter Property="Margin" Value="0" />
-                                                        <Setter Property="Background" Value="{StaticResource Brush.Accent}" />
-                                                        <Setter Property="Foreground" Value="{StaticResource Brush.AccentInk}" />
-                                                    </DataTrigger>
-                                                </Style.Triggers>
-                                            </Style>
-                                        </Button.Style>
-                                        <StackPanel Orientation="Horizontal">
-                                            <ContentControl Style="{StaticResource Icon}" Tag="{StaticResource Icon.Layers}" Width="16" Height="16" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
-                                            <TextBlock Text="Versions" Margin="9,0,0,0" VerticalAlignment="Center" />
-                                        </StackPanel>
-                                    </Button>
+                            <TextBlock Text="Erase" Style="{StaticResource Text.Title}" FontSize="16" Margin="12,0,0,1" VerticalAlignment="Center" />
+                            <TextBlock Text="Launcher" Style="{StaticResource Text.Label}" FontSize="13" Margin="6,1,0,0" VerticalAlignment="Center" />
+                        </StackPanel>
+
+                        <StackPanel Margin="220,0,0,0" HorizontalAlignment="Left" VerticalAlignment="Center" Orientation="Horizontal">
+                            <RadioButton Style="{StaticResource NavItem}" GroupName="Nav"
+                                IsChecked="{Binding IsHome}" AutomationProperties.Name="Home">
+                                <StackPanel Orientation="Horizontal">
+                                    <ContentControl Style="{StaticResource Icon}" Tag="{StaticResource Icon.Home}" Width="16" Height="16" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" />
+                                    <TextBlock Text="Home" Margin="8,0,0,0" VerticalAlignment="Center" />
                                 </StackPanel>
-                                <TextBlock MaxWidth="420" HorizontalAlignment="Left" Text="{Binding LaunchStatus}" Style="{StaticResource Text.Body}" FontSize="13" Margin="0,12,0,0"
-                                    Visibility="{Binding HasLaunchStatus, Converter={StaticResource BooleanToVisibilityConverter}}" />
-                            </StackPanel>
-                        </Grid>
-                        <Grid Grid.Row="1" Margin="0,16,0,0">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-                            <!-- Live CDN state -->
-                            <c:GlassPanel Margin="0,0,8,0">
-                                <StackPanel>
-                                    <Grid>
-                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                            <Ellipse Width="7" Height="7" VerticalAlignment="Center" Margin="0,0,8,0">
-                                                <Ellipse.Style>
-                                                    <Style TargetType="Ellipse">
-                                                        <Setter Property="Fill" Value="{StaticResource Brush.Warning}" />
-                                                        <Style.Triggers>
-                                                            <DataTrigger Binding="{Binding IsManifestOnline}" Value="True">
-                                                                <Setter Property="Fill" Value="{StaticResource Brush.Accent}" />
-                                                            </DataTrigger>
-                                                            <DataTrigger Binding="{Binding IsManifestOffline}" Value="True">
-                                                                <Setter Property="Fill" Value="{StaticResource Brush.Danger}" />
-                                                            </DataTrigger>
-                                                        </Style.Triggers>
-                                                    </Style>
-                                                </Ellipse.Style>
-                                            </Ellipse>
-                                            <TextBlock Text="Erase CDN" Style="{StaticResource Text.Label}" />
-                                        </StackPanel>
-                                        <Button Style="{StaticResource Button.Icon}" Width="28" Height="28" HorizontalAlignment="Right" Margin="0,-6,-8,-6"
-                                            Command="{Binding RefreshCommand}" ToolTip="Check again">
-                                            <ContentControl Style="{StaticResource Icon}" Tag="{StaticResource Icon.Refresh}" Width="14" Height="14" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
-                                        </Button>
-                                    </Grid>
-                                    <TextBlock Text="{Binding ManifestStatus}" Style="{StaticResource Text.Title}" FontSize="15" Margin="0,10,0,0" TextWrapping="Wrap" />
+                            </RadioButton>
+                            <RadioButton Style="{StaticResource NavItem}" GroupName="Nav"
+                                IsChecked="{Binding IsVersions}" AutomationProperties.Name="Versions">
+                                <StackPanel Orientation="Horizontal">
+                                    <ContentControl Style="{StaticResource Icon}" Tag="{StaticResource Icon.Layers}" Width="16" Height="16" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" />
+                                    <TextBlock Text="Versions" Margin="8,0,0,0" VerticalAlignment="Center" />
                                 </StackPanel>
-                            </c:GlassPanel>
-                            <!-- Running installation shortcut -->
-                            <c:GlassPanel Grid.Column="1" Margin="8,0" Padding="16,12"
-                                Visibility="{Binding IsInstallRunning, Converter={StaticResource BooleanToVisibilityConverter}}">
-                                <StackPanel>
-                                    <Grid>
-                                        <TextBlock Text="{Binding InstallationTitle}" Style="{StaticResource Text.Base}" FontSize="13" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Margin="0,0,48,0" />
-                                        <TextBlock Text="{Binding InstallationPercentText}" Style="{StaticResource Text.Mono}" Foreground="{StaticResource Brush.Accent}" HorizontalAlignment="Right" />
-                                    </Grid>
-                                    <Grid Height="4" Margin="0,12,0,14">
-                                        <Border CornerRadius="2" Background="{StaticResource Brush.Track}" />
-                                        <Border CornerRadius="2" HorizontalAlignment="Left" Background="{StaticResource Brush.AccentFill}" c:SmoothProgress.Fraction="{Binding InstallationFraction}" />
-                                    </Grid>
-                                    <Button Style="{StaticResource Button.Glass}" Height="34" HorizontalAlignment="Left"
-                                        Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:LauncherPage.Installation}" Content="View progress" />
+                            </RadioButton>
+                            <RadioButton Style="{StaticResource NavItem}" GroupName="Nav"
+                                IsChecked="{Binding IsSettings}" AutomationProperties.Name="Settings">
+                                <StackPanel Orientation="Horizontal">
+                                    <ContentControl Style="{StaticResource Icon}" Tag="{StaticResource Icon.Settings}" Width="16" Height="16" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" />
+                                    <TextBlock Text="Settings" Margin="8,0,0,0" VerticalAlignment="Center" />
                                 </StackPanel>
-                            </c:GlassPanel>
-                            <c:GlassPanel Grid.Column="1" Margin="8,0" Visibility="{Binding IsInstallRunning, Converter={StaticResource InverseBooleanToVisibilityConverter}}">
-                                <StackPanel>
-                                    <TextBlock Text="Verified installs" Style="{StaticResource Text.Title}" FontSize="15" />
-                                    <TextBlock Text="Each file is checked with SHA-256 before installation." Style="{StaticResource Text.Body}" Margin="0,4,0,0" />
+                            </RadioButton>
+                            <RadioButton Style="{StaticResource NavItem}" GroupName="Nav"
+                                Visibility="{Binding HasInstallSession, Converter={StaticResource BooleanToVisibilityConverter}}"
+                                IsChecked="{Binding IsInstallation}" AutomationProperties.Name="Install">
+                                <StackPanel Orientation="Horizontal">
+                                    <ContentControl Style="{StaticResource Icon}" Tag="{StaticResource Icon.Download}" Width="16" Height="16" Foreground="{StaticResource Brush.Accent}" />
+                                    <TextBlock Text="{Binding InstallTabText}" Margin="8,0,0,0" VerticalAlignment="Center" FontFamily="{StaticResource Font.Body}" />
                                 </StackPanel>
-                            </c:GlassPanel>
-                            <c:GlassPanel Grid.Column="2" Margin="8,0,0,0" Width="228" Padding="0">
-                                <Grid>
-                                    <Border CornerRadius="14">
-                                        <Border.Background>
-                                            <ImageBrush ImageSource="pack://application:,,,/Assets/night.jpg" Stretch="UniformToFill" />
-                                        </Border.Background>
-                                        <Border CornerRadius="14" Background="{StaticResource SceneShade}" />
-                                    </Border>
-                                    <StackPanel Margin="16,12" VerticalAlignment="Center">
-                                        <TextBlock Text="Erase community" Style="{StaticResource Text.Title}" Margin="0,0,0,8" />
-                                        <Button Style="{StaticResource Button.Glass}" Height="38" HorizontalAlignment="Left" Command="{Binding OpenDiscordCommand}">
+                            </RadioButton>
+                        </StackPanel>
+
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,18,0">
+                            <Button Style="{StaticResource Button.Icon}" Click="Minimize_OnClick" ToolTip="Minimize">
+                                <ContentControl Style="{StaticResource Icon}" Tag="{StaticResource Icon.Minus}" Width="16" Height="16" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                            </Button>
+                            <Button Style="{StaticResource Button.WindowClose}" Click="Close_OnClick" ToolTip="Close" Margin="4,0,0,0">
+                                <ContentControl Style="{StaticResource Icon}" Tag="{StaticResource Icon.Close}" Width="16" Height="16" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+
+                    <Grid Grid.Row="1" Margin="24,4,24,24">
+                        <!-- HOME -->
+                        <Grid Style="{StaticResource Page}" Visibility="{Binding IsHome, Converter={StaticResource BooleanToVisibilityConverter}}">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="*" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <Grid>
+                                <Border CornerRadius="14">
+                                    <Border.Background>
+                                        <ImageBrush ImageSource="pack://application:,,,/Assets/duel.jpg" Stretch="UniformToFill" />
+                                    </Border.Background>
+                                    <Border CornerRadius="14" Background="{StaticResource SceneShade}" />
+                                </Border>
+                                <StackPanel Margin="40,24" VerticalAlignment="Center" HorizontalAlignment="Left" Width="456">
+                                    <StackPanel Visibility="{Binding HasInstalledMinecraft, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                        <TextBlock Text="Minecraft Bedrock" Style="{StaticResource Text.Title}" FontSize="18" />
+                                        <Viewbox StretchDirection="DownOnly" HorizontalAlignment="Left" Margin="0,8,0,0">
+                                            <TextBlock Text="{Binding InstalledVersionText}" Style="{StaticResource Text.Hero}" />
+                                        </Viewbox>
+                                    </StackPanel>
+                                    <TextBlock Text="Minecraft&#10;Bedrock" Style="{StaticResource Text.Hero}" LineHeight="60" LineStackingStrategy="BlockLineHeight"
+                                               Visibility="{Binding HasInstalledMinecraft, Converter={StaticResource InverseBooleanToVisibilityConverter}}" />
+                                    <TextBlock Text="{Binding InstalledDetail}" Style="{StaticResource Text.Body}" FontSize="15" Margin="0,8,0,0" Foreground="#F2F4F7" />
+                                    <StackPanel Orientation="Horizontal" Margin="0,28,0,0">
+                                        <Button Style="{StaticResource Button.Primary}" Visibility="{Binding HasInstalledMinecraft, Converter={StaticResource BooleanToVisibilityConverter}}" Height="48" MinWidth="168" Padding="22,0" Command="{Binding PlayCommand}">
                                             <StackPanel Orientation="Horizontal">
-                                                <ContentControl Style="{StaticResource Icon}" Tag="{StaticResource Icon.Message}" Width="16" Height="16" Foreground="{StaticResource Brush.Text}" />
-                                                <TextBlock Text="Join Discord" Margin="9,0,0,0" VerticalAlignment="Center" />
+                                                <ContentControl Style="{StaticResource Icon.Filled}" Tag="{StaticResource Icon.Play}" Width="16" Height="16" Foreground="{StaticResource Brush.AccentInk}" />
+                                                <TextBlock Text="Play" FontSize="15" Margin="10,0,0,0" VerticalAlignment="Center" />
+                                            </StackPanel>
+                                        </Button>
+                                        <Button Height="48" Padding="20,0"
+                                            Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:LauncherPage.Versions}" AutomationProperties.Name="Choose version">
+                                            <Button.Style>
+                                                <Style TargetType="Button" BasedOn="{StaticResource Button.Glass}">
+                                                    <Setter Property="Margin" Value="12,0,0,0" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding HasInstalledMinecraft}" Value="False">
+                                                            <Setter Property="Margin" Value="0" />
+                                                            <Setter Property="Background" Value="{StaticResource Brush.Accent}" />
+                                                            <Setter Property="Foreground" Value="{StaticResource Brush.AccentInk}" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Button.Style>
+                                            <StackPanel Orientation="Horizontal">
+                                                <ContentControl Style="{StaticResource Icon}" Tag="{StaticResource Icon.Layers}" Width="16" Height="16" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                                                <TextBlock Text="Choose version" Margin="8,0,0,0" VerticalAlignment="Center" />
                                             </StackPanel>
                                         </Button>
                                     </StackPanel>
-                                </Grid>
-                            </c:GlassPanel>
-                        </Grid>
-                    </Grid>
-
-                    <!-- VERSIONS -->
-                    <Grid Style="{StaticResource Page}" Visibility="{Binding IsVersions, Converter={StaticResource BooleanToVisibilityConverter}}">
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="*" />
-                        </Grid.RowDefinitions>
-                        <Grid Margin="4,8,0,20">
-                            <StackPanel>
-                                <TextBlock Text="Versions" Style="{StaticResource Text.PageTitle}" />
-                                <TextBlock Text="Choose a Minecraft Bedrock build for Erase" Style="{StaticResource Text.Body}" FontSize="14" Margin="0,4,0,0" />
-                            </StackPanel>
-                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                                <TextBlock Text="{Binding ManifestStatus}" Style="{StaticResource Text.Label}" VerticalAlignment="Center" Margin="0,0,14,0" />
-                                <Button Style="{StaticResource Button.Glass}" Command="{Binding RefreshCommand}">
-                                    <StackPanel Orientation="Horizontal">
-                                        <ContentControl Style="{StaticResource Icon}" Tag="{StaticResource Icon.Refresh}" Width="16" Height="16" Foreground="{StaticResource Brush.Text}" />
-                                        <TextBlock Text="Refresh" Margin="8,0,0,0" VerticalAlignment="Center" />
-                                    </StackPanel>
-                                </Button>
-                            </StackPanel>
-                        </Grid>
-
-                        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Margin="0,0,-10,0" Padding="0,0,10,0">
-                            <ItemsControl ItemsSource="{Binding Versions}" Focusable="False">
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate DataType="{x:Type vm:VersionCardViewModel}">
-                                        <c:GlassPanel Margin="0,0,0,12" Padding="12,12,24,12">
-                                            <Grid>
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="Auto" />
-                                                    <ColumnDefinition Width="*" />
-                                                    <ColumnDefinition Width="Auto" />
-                                                    <ColumnDefinition Width="Auto" />
-                                                </Grid.ColumnDefinitions>
-                                                <Border Width="168" Height="96" CornerRadius="10">
-                                                    <Border.Background>
-                                                        <ImageBrush Stretch="UniformToFill" ImageSource="{Binding Artwork}" />
-                                                    </Border.Background>
-                                                </Border>
-                                                <StackPanel Grid.Column="1" Margin="16,0,0,0" VerticalAlignment="Center">
-                                                    <TextBlock Text="{Binding Id}" Style="{StaticResource Text.Base}" FontFamily="{StaticResource Font.Mono}" FontSize="22" FontWeight="SemiBold" />
-                                                    <TextBlock Text="{Binding Subtitle}" Style="{StaticResource Text.Body}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
-                                                </StackPanel>
-                                                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,16,0">
-                                                    <Border Style="{StaticResource Chip.Accent}" Margin="0,0,8,0"
-                                                            Visibility="{Binding IsInstalled, Converter={StaticResource BooleanToVisibilityConverter}}">
-                                                        <StackPanel Orientation="Horizontal">
-                                                            <ContentControl Style="{StaticResource Icon}" Tag="{StaticResource Icon.Check}" Width="12" Height="12" Foreground="{StaticResource Brush.Accent}" />
-                                                            <TextBlock Text="Installed" Style="{StaticResource Text.Label}" Foreground="{StaticResource Brush.Accent}" Margin="5,0,0,0" />
-                                                        </StackPanel>
-                                                    </Border>
-                                                    <Border Style="{StaticResource Chip}">
-                                                        <TextBlock Text="{Binding SizeText}" Style="{StaticResource Text.Mono}" />
-                                                    </Border>
-                                                </StackPanel>
-                                                <Button Grid.Column="3" MinWidth="116" Content="{Binding ActionText}"
-                                                        Command="{Binding DataContext.OpenInstallCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}">
-                                                    <Button.Style>
-                                                        <Style TargetType="Button" BasedOn="{StaticResource Button.Primary}">
-                                                            <Style.Triggers>
-                                                                <DataTrigger Binding="{Binding IsInstalled}" Value="True">
-                                                                    <Setter Property="Background" Value="{StaticResource Brush.GlassFill}" />
-                                                                    <Setter Property="BorderBrush" Value="{StaticResource Brush.GlassStroke}" />
-                                                                    <Setter Property="BorderThickness" Value="1" />
-                                                                    <Setter Property="Foreground" Value="{StaticResource Brush.Text}" />
-                                                                    <Setter Property="FontWeight" Value="SemiBold" />
-                                                                </DataTrigger>
-                                                            </Style.Triggers>
-                                                        </Style>
-                                                    </Button.Style>
-                                                </Button>
-                                            </Grid>
-                                        </c:GlassPanel>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                        </ScrollViewer>
-
-                        <TextBlock Grid.Row="1" Text="Fetching the version list…" Style="{StaticResource Text.Body}" Margin="4,16" Visibility="{Binding IsManifestLoading, Converter={StaticResource BooleanToVisibilityConverter}}" />
-
-                        <!-- Offline -->
-                        <c:GlassPanel Grid.Row="1" VerticalAlignment="Top" Padding="28" Visibility="{Binding IsManifestOffline, Converter={StaticResource BooleanToVisibilityConverter}}">
-                            <Grid>
+                                    <TextBlock MaxWidth="420" HorizontalAlignment="Left" Text="{Binding LaunchStatus}" Style="{StaticResource Text.Body}" FontSize="13" Margin="0,12,0,0"
+                                        Visibility="{Binding HasLaunchStatus, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                                </StackPanel>
+                            </Grid>
+                            <Grid Grid.Row="1" Height="64" Margin="4,12,4,0">
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="300" />
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
-                                <Border Width="46" Height="46" CornerRadius="12" Background="{StaticResource Brush.DangerSoft}" BorderBrush="{StaticResource Brush.DangerLine}" BorderThickness="1">
-                                    <ContentControl Style="{StaticResource Icon}" Tag="{StaticResource Icon.Server}" Width="20" Height="20" Foreground="{StaticResource Brush.Danger}" />
-                                </Border>
-                                <StackPanel Grid.Column="1" Margin="16,0" VerticalAlignment="Center">
-                                    <TextBlock Text="Could not reach Erase CDN" Style="{StaticResource Text.Title}" />
-                                    <TextBlock Text="Check your internet connection, then try again. Versions only come from the verified CDN." Style="{StaticResource Text.Body}" Margin="0,3,0,0" />
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Ellipse Width="8" Height="8" VerticalAlignment="Center" Margin="0,0,8,0">
+                                                    <Ellipse.Style>
+                                            <Style TargetType="Ellipse">
+                                                <Setter Property="Fill" Value="{StaticResource Brush.Warning}" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsManifestOnline}" Value="True">
+                                                        <Setter Property="Fill" Value="{StaticResource Brush.Accent}" />
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding IsManifestOffline}" Value="True">
+                                                        <Setter Property="Fill" Value="{StaticResource Brush.Danger}" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Ellipse.Style>
+                                    </Ellipse>
+                                    <TextBlock Text="{Binding ManifestStatus}" Style="{StaticResource Text.Base}" VerticalAlignment="Center" />
+                                    <Button Style="{StaticResource Button.Icon}" Margin="8,0,0,0" Command="{Binding RefreshCommand}" ToolTip="Refresh versions" AutomationProperties.Name="Refresh versions">
+                                        <ContentControl Style="{StaticResource Icon}" Tag="{StaticResource Icon.Refresh}" Width="16" Height="16" Foreground="{StaticResource Brush.Text2}" />
+                                    </Button>
                                 </StackPanel>
-                                <Button Grid.Column="2" Style="{StaticResource Button.Primary}" Content="Try again" Command="{Binding RefreshCommand}" />
-                            </Grid>
-                        </c:GlassPanel>
-                    </Grid>
-
-                    <!-- SETTINGS -->
-                    <Grid Style="{StaticResource Page}" Visibility="{Binding IsSettings, Converter={StaticResource BooleanToVisibilityConverter}}">
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="*" />
-                        </Grid.RowDefinitions>
-                        <StackPanel Margin="4,8,0,20">
-                            <TextBlock Text="Settings" Style="{StaticResource Text.PageTitle}" />
-                            <TextBlock Text="Changes are saved automatically" Style="{StaticResource Text.Body}" FontSize="14" Margin="0,4,0,0" />
-                        </StackPanel>
-                        <Grid Grid.Row="1">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="16" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-
-                            <c:GlassPanel VerticalAlignment="Top" Padding="24">
-                                <StackPanel>
-                                    <Grid Height="76" Margin="-12,-12,-12,4">
-                                        <Border CornerRadius="10">
-                                            <Border.Background>
-                                                <ImageBrush ImageSource="pack://application:,,,/Assets/library.jpg" Stretch="UniformToFill" />
-                                            </Border.Background>
-                                            <Border CornerRadius="10" Background="{StaticResource SceneShade}" />
-                                        </Border>
-                                        <TextBlock Text="Installation" Style="{StaticResource Text.Title}" Margin="16" VerticalAlignment="Bottom" FontSize="22" />
-                                    </Grid>
-                                    <CheckBox Style="{StaticResource Switch}" Margin="0,20,0,0" IsChecked="{Binding LaunchAfterInstall}">
-                                        <StackPanel>
-                                            <TextBlock Text="Launch after installing" Style="{StaticResource Text.Base}" FontWeight="Medium" />
-                                            <TextBlock Text="Start Minecraft as soon as the installation finishes." Style="{StaticResource Text.Body}" Margin="0,2,0,0" />
-                                        </StackPanel>
-                                    </CheckBox>
-                                    <Rectangle Height="1" Fill="{StaticResource Brush.Line}" Margin="0,16" />
-                                    <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding PreserveDataByDefault}">
-                                        <StackPanel>
-                                            <TextBlock Text="Keep worlds and packs" Style="{StaticResource Text.Base}" FontWeight="Medium" />
-                                            <TextBlock Text="Back up com.mojang before replacing Minecraft and restore it afterwards." Style="{StaticResource Text.Body}" Margin="0,2,0,0" />
-                                        </StackPanel>
-                                    </CheckBox>
-                                    <Rectangle Height="1" Fill="{StaticResource Brush.Line}" Margin="0,16" />
-                                    <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding OpenDiscordAfterFirstInstall}">
-                                        <StackPanel>
-                                            <TextBlock Text="Open Discord after the first install" Style="{StaticResource Text.Base}" FontWeight="Medium" />
-                                            <TextBlock Text="Join the Erase community once Minecraft is ready." Style="{StaticResource Text.Body}" Margin="0,2,0,0" />
-                                        </StackPanel>
-                                    </CheckBox>
-                                    <Rectangle Height="1" Fill="{StaticResource Brush.Line}" Margin="0,16" />
-                                    <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding LoadClient}">
-                                        <StackPanel>
-                                            <TextBlock Text="Load Erase Client" Style="{StaticResource Text.Base}" FontWeight="Medium" />
-                                            <TextBlock Text="Add the in-game menu and HUD when Minecraft starts. Right Shift opens the menu." Style="{StaticResource Text.Body}" Margin="0,2,0,0" />
-                                        </StackPanel>
-                                    </CheckBox>
+                                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Center"
+                                            Visibility="{Binding IsInstallRunning, Converter={StaticResource InverseBooleanToVisibilityConverter}}">
+                                    <ContentControl Style="{StaticResource Icon}" Tag="{StaticResource Icon.Shield}" Width="16" Height="16" Foreground="{StaticResource Brush.Text2}" />
+                                    <TextBlock Text="Downloads verified with SHA-256" Style="{StaticResource Text.Body}" Margin="8,0,0,0" />
                                 </StackPanel>
-                            </c:GlassPanel>
-
-                            <StackPanel Grid.Column="2">
-                                <c:GlassPanel Padding="24">
-                                    <StackPanel>
-                                        <Grid>
-                                            <TextBlock Text="Storage" Style="{StaticResource Text.Title}" />
-                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                                                <TextBlock Text="Cache" Style="{StaticResource Text.Label}" Margin="0,0,8,0" VerticalAlignment="Center" />
-                                                <Border Style="{StaticResource Chip}">
-                                                    <TextBlock Text="{Binding CacheSizeText}" Style="{StaticResource Text.Mono}" />
-                                                </Border>
-                                            </StackPanel>
-                                        </Grid>
-                                        <TextBlock Text="Verified downloads are cached so reinstalling is instant. Clearing the cache never touches worlds or installed packages." Style="{StaticResource Text.Body}" Margin="0,10,0,16" />
-                                        <WrapPanel>
-                                            <Button Style="{StaticResource Button.Glass}" Padding="8,0" Command="{Binding OpenLauncherFolderCommand}" Margin="0,0,8,8">
-                                                <StackPanel Orientation="Horizontal">
-                                                    <ContentControl Style="{StaticResource Icon}" Tag="{StaticResource Icon.Folder}" Width="16" Height="16" Foreground="{StaticResource Brush.Text}" />
-                                                    <TextBlock Text="Folder" Margin="8,0,0,0" VerticalAlignment="Center" />
-                                                </StackPanel>
-                                            </Button>
-                                            <Button Style="{StaticResource Button.Glass}" Padding="8,0" Command="{Binding ClearCacheCommand}" Margin="0,0,4,8">
-                                                <StackPanel Orientation="Horizontal">
-                                                    <ContentControl Style="{StaticResource Icon}" Tag="{StaticResource Icon.Trash}" Width="16" Height="16" Foreground="{StaticResource Brush.Text}" />
-                                                    <TextBlock Text="Clear cache" Margin="8,0,0,0" VerticalAlignment="Center" />
-                                                </StackPanel>
-                                            </Button>
-                                            <Button Style="{StaticResource Button.Ghost}" Padding="6,0" Command="{Binding OpenLogsFolderCommand}" Margin="0,0,0,8">
-                                                <StackPanel Orientation="Horizontal">
-                                                    <ContentControl Style="{StaticResource Icon}" Tag="{StaticResource Icon.FileText}" Width="16" Height="16" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
-                                                    <TextBlock Text="Logs" Margin="8,0,0,0" VerticalAlignment="Center" />
-                                                </StackPanel>
-                                            </Button>
-                                            <Button Style="{StaticResource Button.Ghost}" Padding="6,0" Command="{Binding OpenBackupsFolderCommand}" Margin="0,0,0,8">
-                                                <StackPanel Orientation="Horizontal">
-                                                    <ContentControl Style="{StaticResource Icon}" Tag="{StaticResource Icon.Folder}" Width="16" Height="16" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
-                                                    <TextBlock Text="Backups" Margin="8,0,0,0" VerticalAlignment="Center" />
-                                                </StackPanel>
-                                            </Button>
-                                        </WrapPanel>
-                                        <TextBlock Text="{Binding StorageMessage}" Foreground="{StaticResource Brush.Accent}" Margin="0,4,0,0">
-                                            <TextBlock.Style>
-                                                <Style TargetType="TextBlock" BasedOn="{StaticResource Text.Body}">
-                                                    <Style.Triggers>
-                                                        <Trigger Property="Text" Value="">
-                                                            <Setter Property="Visibility" Value="Collapsed" />
-                                                        </Trigger>
-                                                    </Style.Triggers>
-                                                </Style>
-                                            </TextBlock.Style>
-                                        </TextBlock>
-                                    </StackPanel>
-                                </c:GlassPanel>
-
-                                <c:GlassPanel Padding="24" Margin="0,16,0,0">
-                                    <StackPanel>
-                                        <Grid>
-                                            <StackPanel Orientation="Horizontal">
-                                                <Border Width="36" Height="36" CornerRadius="10" BorderBrush="{StaticResource Brush.LineStrong}" BorderThickness="1">
-                                                    <Border.Background>
-                                                        <ImageBrush ImageSource="pack://application:,,,/Assets/erase-logo.jpg" Stretch="UniformToFill" Viewbox="0.25,0.25,0.5,0.5" />
-                                                    </Border.Background>
-                                                </Border>
-                                                <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
-                                                    <TextBlock Text="Erase Launcher" Style="{StaticResource Text.Title}" FontSize="15" />
-                                                    <TextBlock Style="{StaticResource Text.Mono}" Margin="0,1,0,0">
-                                                        <Run Text="Version" FontFamily="{StaticResource Font.Body}" /> <Run Text="{Binding LauncherVersion, Mode=OneWay}" />
-                                                    </TextBlock>
-                                                </StackPanel>
-                                            </StackPanel>
-                                            <Button Style="{StaticResource Button.Glass}" HorizontalAlignment="Right" VerticalAlignment="Center" Command="{Binding OpenDiscordCommand}">
-                                                <StackPanel Orientation="Horizontal">
-                                                    <TextBlock Text="Discord" VerticalAlignment="Center" />
-                                                    <ContentControl Style="{StaticResource Icon}" Tag="{StaticResource Icon.External}" Width="13" Height="13" Margin="8,0,0,0" Foreground="{StaticResource Brush.Text2}" />
-                                                </StackPanel>
-                                            </Button>
-                                        </Grid>
-                                        <TextBlock Text="An independent community utility. Not affiliated with, endorsed by, or provided by Mojang or Microsoft." Style="{StaticResource Text.Body}" Margin="0,14,0,0" />
-                                    </StackPanel>
-                                </c:GlassPanel>
-                            </StackPanel>
-                        </Grid>
-                    </Grid>
-
-                    <!-- INSTALLATION -->
-                    <Grid Style="{StaticResource Page}" Visibility="{Binding IsInstallation, Converter={StaticResource BooleanToVisibilityConverter}}">
-                        <Border CornerRadius="14">
-                            <Border.Background>
-                                <ImageBrush ImageSource="pack://application:,,,/Assets/camp.jpg" Stretch="UniformToFill" />
-                            </Border.Background>
-                            <Border CornerRadius="14" Background="{StaticResource SceneShade}" />
-                        </Border>
-                        <c:GlassPanel Width="680" HorizontalAlignment="Center" VerticalAlignment="Center" CornerRadius="16" Padding="32">
-                            <StackPanel>
-                                <StackPanel Orientation="Horizontal">
-                                    <Border Style="{StaticResource Chip}">
-                                        <TextBlock Style="{StaticResource Text.Mono}">
-                                            <Run Text="Minecraft" FontFamily="{StaticResource Font.Body}" /> <Run Text="{Binding SelectedVersion.Id, Mode=OneWay}" />
-                                        </TextBlock>
-                                    </Border>
-                                </StackPanel>
-
-                                <Grid Margin="0,16,0,0">
+                                <Grid Grid.Column="1" VerticalAlignment="Center" Margin="0,0,32,0"
+                                      Visibility="{Binding IsInstallRunning, Converter={StaticResource BooleanToVisibilityConverter}}">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*" />
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock Text="{Binding InstallationTitle}" Style="{StaticResource Text.PageTitle}" FontSize="24" TextWrapping="Wrap" VerticalAlignment="Bottom" Margin="0,0,16,4" />
-                                    <TextBlock Grid.Column="1" Text="{Binding InstallationPercentText}" FontFamily="{StaticResource Font.Mono}" FontSize="40" FontWeight="SemiBold" VerticalAlignment="Bottom">
-                                        <TextBlock.Style>
-                                            <Style TargetType="TextBlock">
-                                                <Setter Property="Foreground" Value="{StaticResource Brush.Text}" />
-                                                <Style.Triggers>
-                                                    <DataTrigger Binding="{Binding IsInstallSucceeded}" Value="True">
-                                                        <Setter Property="Foreground" Value="{StaticResource Brush.Accent}" />
-                                                    </DataTrigger>
-                                                    <DataTrigger Binding="{Binding IsInstallStopped}" Value="True">
-                                                        <Setter Property="Foreground" Value="{StaticResource Brush.Text3}" />
-                                                    </DataTrigger>
-                                                </Style.Triggers>
-                                            </Style>
-                                        </TextBlock.Style>
-                                    </TextBlock>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <DockPanel>
+                                            <TextBlock DockPanel.Dock="Right" Text="{Binding InstallationPercentText}" Style="{StaticResource Text.Mono}" Margin="12,0,0,0" />
+                                            <TextBlock Text="{Binding InstallationTitle}" Style="{StaticResource Text.Base}" TextTrimming="CharacterEllipsis" />
+                                        </DockPanel>
+                                        <Grid Height="4" Margin="0,8,0,0">
+                                            <Border CornerRadius="2" Background="{StaticResource Brush.Track}" />
+                                            <Border CornerRadius="2" HorizontalAlignment="Left" Background="{StaticResource Brush.Accent}" c:SmoothProgress.Fraction="{Binding InstallationFraction}" />
+                                        </Grid>
+                                    </StackPanel>
+                                    <Button Grid.Column="1" Margin="16,0,0,0" Style="{StaticResource Button.Glass}" Content="View progress" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:LauncherPage.Installation}" />
                                 </Grid>
+                                <Button Grid.Column="2" Style="{StaticResource Button.Glass}" Command="{Binding OpenDiscordCommand}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <ContentControl Style="{StaticResource Icon}" Tag="{StaticResource Icon.Message}" Width="16" Height="16" Foreground="{StaticResource Brush.Text2}" />
+                                        <TextBlock Text="Join Discord" Margin="8,0,0,0" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Button>
+                            </Grid>
+                        </Grid>
 
-                                <!-- Installation progress -->
-                                <Grid Height="10" Margin="0,18,0,0">
-                                    <Border CornerRadius="5" Background="{StaticResource Brush.Track}" />
-                                    <Border CornerRadius="5" HorizontalAlignment="Left" c:SmoothProgress.Fraction="{Binding InstallationFraction}">
-                                        <Border.Style>
-                                            <Style TargetType="Border">
-                                                <Setter Property="Background" Value="{StaticResource Brush.AccentFill}" />
-                                                <Style.Triggers>
-                                                    <DataTrigger Binding="{Binding IsInstallFailed}" Value="True">
-                                                        <Setter Property="Background" Value="{StaticResource Brush.Danger}" />
-                                                    </DataTrigger>
-                                                    <DataTrigger Binding="{Binding IsInstallCancelled}" Value="True">
-                                                        <Setter Property="Background" Value="{StaticResource Brush.Text3}" />
-                                                    </DataTrigger>
-                                                </Style.Triggers>
-                                            </Style>
-                                        </Border.Style>
+                        <!-- VERSIONS -->
+                        <Grid Style="{StaticResource Page}" Visibility="{Binding IsVersions, Converter={StaticResource BooleanToVisibilityConverter}}">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+                            <Grid Margin="0,8,0,24">
+                                <StackPanel>
+                                    <TextBlock Text="Versions" Style="{StaticResource Text.PageTitle}" />
+                                    <TextBlock Text="Choose a build to install or reinstall" Style="{StaticResource Text.Body}" FontSize="14" Margin="0,4,0,0" />
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Visibility="{Binding IsManifestOnline, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                    <TextBlock Text="{Binding ManifestStatus}" Style="{StaticResource Text.Label}" VerticalAlignment="Center" Margin="0,0,16,0" />
+                                    <Button Style="{StaticResource Button.Glass}" Command="{Binding RefreshCommand}">
+                                        <StackPanel Orientation="Horizontal">
+                                            <ContentControl Style="{StaticResource Icon}" Tag="{StaticResource Icon.Refresh}" Width="16" Height="16" Foreground="{StaticResource Brush.Text}" />
+                                            <TextBlock Text="Refresh" Margin="8,0,0,0" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </Button>
+                                </StackPanel>
+                            </Grid>
 
-                                    </Border>
-                                </Grid>
+                            <ScrollViewer Grid.Row="1" Visibility="{Binding IsManifestOnline, Converter={StaticResource BooleanToVisibilityConverter}}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Margin="0,0,-10,0" Padding="0,0,10,0">
+                                <ItemsControl ItemsSource="{Binding Versions}" Focusable="False">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate DataType="{x:Type vm:VersionCardViewModel}">
+                                            <c:GlassPanel Margin="0,0,0,12" Padding="12,12,24,12">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto" />
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <Border Width="184" Height="104" CornerRadius="10">
+                                                        <Border.Background>
+                                                            <ImageBrush Stretch="UniformToFill" ImageSource="{Binding Artwork}" />
+                                                        </Border.Background>
+                                                    </Border>
+                                                    <StackPanel Grid.Column="1" Margin="16,0,0,0" VerticalAlignment="Center">
+                                                        <TextBlock Text="{Binding Id}" Style="{StaticResource Text.Base}" FontFamily="{StaticResource Font.Display}" FontSize="24" FontWeight="SemiBold" />
+                                                        <TextBlock ToolTip="{Binding Subtitle}" Text="{Binding Subtitle}" Style="{StaticResource Text.Body}" Margin="0,4,0,0" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
+                                                    </StackPanel>
+                                                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,16,0">
+                                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Visibility="{Binding IsInstalled, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                                            <ContentControl Style="{StaticResource Icon}" Tag="{StaticResource Icon.Check}" Width="16" Height="16" Foreground="{StaticResource Brush.Accent}" />
+                                                            <TextBlock Text="Installed" Style="{StaticResource Text.Base}" Foreground="{StaticResource Brush.Accent}" Margin="8,0,0,0" />
+                                                        </StackPanel>
+                                                        <TextBlock Width="100" TextAlignment="Right" Text="{Binding SizeText}" Style="{StaticResource Text.Mono}" VerticalAlignment="Center" Margin="0,0,12,0" />
+                                                    </StackPanel>
+                                                    <Button Grid.Column="3" AutomationProperties.Name="{Binding ActionLabel}" MinWidth="116" Content="{Binding ActionText}"
+                                                            Command="{Binding DataContext.OpenInstallCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}">
+                                                        <Button.Style>
+                                                            <Style TargetType="Button" BasedOn="{StaticResource Button.Primary}">
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding IsInstalled}" Value="True">
+                                                                        <Setter Property="Background" Value="{StaticResource Brush.GlassFill}" />
+                                                                        <Setter Property="BorderBrush" Value="{StaticResource Brush.GlassStroke}" />
+                                                                        <Setter Property="BorderThickness" Value="1" />
+                                                                        <Setter Property="Foreground" Value="{StaticResource Brush.Text}" />
+                                                                        <Setter Property="FontWeight" Value="SemiBold" />
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </Button.Style>
+                                                    </Button>
+                                                </Grid>
+                                            </c:GlassPanel>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
 
-                                <TextBlock Text="{Binding InstallationDetail}" Style="{StaticResource Text.Mono}" Margin="0,12,0,0" MinHeight="16" TextWrapping="Wrap"
-                                           Visibility="{Binding IsInstallFailed, Converter={StaticResource InverseBooleanToVisibilityConverter}}" />
+                            <TextBlock Grid.Row="1" Text="Fetching the version list…" Style="{StaticResource Text.Body}" Margin="4,16" Visibility="{Binding IsManifestLoading, Converter={StaticResource BooleanToVisibilityConverter}}" />
 
-                                <Border Margin="0,14,0,0" Padding="14,12" CornerRadius="12" Background="{StaticResource Brush.DangerSoft}" BorderBrush="{StaticResource Brush.DangerLine}" BorderThickness="1"
-                                        Visibility="{Binding IsInstallFailed, Converter={StaticResource BooleanToVisibilityConverter}}">
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto" />
-                                            <ColumnDefinition Width="*" />
-                                        </Grid.ColumnDefinitions>
-                                        <ContentControl Style="{StaticResource Icon}" Tag="{StaticResource Icon.Alert}" Width="18" Height="18" VerticalAlignment="Top" Margin="0,1,0,0" Foreground="{StaticResource Brush.Danger}" />
-                                        <TextBlock Grid.Column="1" Text="{Binding InstallationDetail}" Style="{StaticResource Text.Body}" Foreground="{StaticResource Brush.Text}" Margin="12,0,0,0" />
-                                    </Grid>
-                                </Border>
-
-                                <!-- Steps -->
-                                <Grid Margin="0,26,0,0">
-                                    <Rectangle Height="1" Fill="{StaticResource Brush.LineStrong}" VerticalAlignment="Top" Margin="56,11,56,0" />
-                                    <ItemsControl ItemsSource="{Binding Steps}" Focusable="False">
-                                        <ItemsControl.ItemsPanel>
-                                            <ItemsPanelTemplate>
-                                                <UniformGrid Rows="1" />
-                                            </ItemsPanelTemplate>
-                                        </ItemsControl.ItemsPanel>
-                                        <ItemsControl.ItemTemplate>
-                                            <DataTemplate DataType="{x:Type vm:InstallStepViewModel}">
-                                                <StackPanel HorizontalAlignment="Center">
-                                                    <Grid Width="24" Height="24">
-                                                        <Ellipse x:Name="Dot" Fill="#FF11141A" Stroke="{StaticResource Brush.LineStrong}" StrokeThickness="1.5" />
-                                                        <Ellipse x:Name="Core" Width="8" Height="8" Fill="{StaticResource Brush.Text3}" Opacity="0.6" />
-                                                        <ContentControl x:Name="Mark" Style="{StaticResource Icon}" Width="13" Height="13" Visibility="Collapsed" Foreground="{StaticResource Brush.AccentInk}" Tag="{StaticResource Icon.Check}" />
-                                                    </Grid>
-                                                    <TextBlock x:Name="Label" Text="{Binding Title}" Style="{StaticResource Text.Label}" HorizontalAlignment="Center" Margin="0,8,0,0" />
-                                                </StackPanel>
-                                                <DataTemplate.Triggers>
-                                                    <DataTrigger Binding="{Binding IsActive}" Value="True">
-                                                        <Setter TargetName="Dot" Property="Stroke" Value="{StaticResource Brush.Accent}" />
-                                                        <Setter TargetName="Dot" Property="Fill" Value="#FF132011" />
-                                                        <Setter TargetName="Core" Property="Fill" Value="{StaticResource Brush.Accent}" />
-                                                        <Setter TargetName="Core" Property="Opacity" Value="1" />
-                                                        <Setter TargetName="Label" Property="Foreground" Value="{StaticResource Brush.Text}" />
-                                                    </DataTrigger>
-                                                    <DataTrigger Binding="{Binding IsDone}" Value="True">
-                                                        <Setter TargetName="Dot" Property="Fill" Value="{StaticResource Brush.Accent}" />
-                                                        <Setter TargetName="Dot" Property="Stroke" Value="{StaticResource Brush.Accent}" />
-                                                        <Setter TargetName="Core" Property="Visibility" Value="Collapsed" />
-                                                        <Setter TargetName="Mark" Property="Visibility" Value="Visible" />
-                                                        <Setter TargetName="Label" Property="Foreground" Value="{StaticResource Brush.Text2}" />
-                                                    </DataTrigger>
-                                                    <DataTrigger Binding="{Binding IsFailed}" Value="True">
-                                                        <Setter TargetName="Dot" Property="Fill" Value="{StaticResource Brush.Danger}" />
-                                                        <Setter TargetName="Dot" Property="Stroke" Value="{StaticResource Brush.Danger}" />
-                                                        <Setter TargetName="Core" Property="Visibility" Value="Collapsed" />
-                                                        <Setter TargetName="Mark" Property="Visibility" Value="Visible" />
-                                                        <Setter TargetName="Mark" Property="Tag" Value="{StaticResource Icon.Close}" />
-                                                        <Setter TargetName="Mark" Property="Foreground" Value="#FF2A0A0A" />
-                                                        <Setter TargetName="Label" Property="Foreground" Value="{StaticResource Brush.Danger}" />
-                                                    </DataTrigger>
-                                                </DataTemplate.Triggers>
-                                            </DataTemplate>
-                                        </ItemsControl.ItemTemplate>
-                                    </ItemsControl>
-                                </Grid>
-
-                                <Rectangle Height="1" Fill="{StaticResource Brush.Line}" Margin="0,24,0,20" />
-
+                            <!-- Offline -->
+                            <c:GlassPanel Grid.Row="1" VerticalAlignment="Top" Padding="28" Visibility="{Binding IsManifestOffline, Converter={StaticResource BooleanToVisibilityConverter}}">
                                 <Grid>
-                                    <TextBlock VerticalAlignment="Center" Margin="0,0,16,0" MaxWidth="300" HorizontalAlignment="Left">
-                                        <TextBlock.Style>
-                                            <Style TargetType="TextBlock" BasedOn="{StaticResource Text.Body}">
-                                                <Setter Property="Text" Value="Files are verified with SHA-256 before anything changes." />
-                                                <Style.Triggers>
-                                                    <MultiDataTrigger>
-                                                        <MultiDataTrigger.Conditions>
-                                                            <Condition Binding="{Binding IsInstallRunning}" Value="True" />
-                                                            <Condition Binding="{Binding CanCancelInstallation}" Value="False" />
-                                                        </MultiDataTrigger.Conditions>
-                                                        <Setter Property="Text" Value="Keep the launcher open until Windows finishes." />
-                                                    </MultiDataTrigger>
-                                                    <DataTrigger Binding="{Binding IsInstallSucceeded}" Value="True">
-                                                        <Setter Property="Text" Value="Minecraft is installed. Have fun on Erase." />
-                                                    </DataTrigger>
-                                                    <DataTrigger Binding="{Binding IsInstallFailed}" Value="True">
-                                                        <Setter Property="Text" Value="Nothing was replaced unless the steps above say so. The log has full details." />
-                                                    </DataTrigger>
-                                                </Style.Triggers>
-                                            </Style>
-                                        </TextBlock.Style>
-                                    </TextBlock>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <Border Width="48" Height="48" CornerRadius="12" Background="{StaticResource Brush.DangerSoft}" BorderBrush="{StaticResource Brush.DangerLine}" BorderThickness="1">
+                                        <ContentControl Style="{StaticResource Icon}" Tag="{StaticResource Icon.Server}" Width="20" Height="20" Foreground="{StaticResource Brush.Danger}" />
+                                    </Border>
+                                    <StackPanel Grid.Column="1" Margin="16,0" VerticalAlignment="Center">
+                                        <TextBlock Text="Could not reach Erase CDN" Style="{StaticResource Text.Title}" />
+                                        <TextBlock Text="Check your connection, then try again." Style="{StaticResource Text.Body}" Margin="0,3,0,0" />
+                                    </StackPanel>
+                                    <Button Grid.Column="2" Style="{StaticResource Button.Primary}" Content="Try again" Command="{Binding RefreshCommand}" />
+                                </Grid>
+                            </c:GlassPanel>
+                        </Grid>
 
-                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                                        <!-- Running -->
-                                        <Button Style="{StaticResource Button.Glass}" MinWidth="104" Content="Cancel" Command="{Binding CancelInstallationCommand}"
-                                                Visibility="{Binding IsInstallRunning, Converter={StaticResource BooleanToVisibilityConverter}}" />
-                                        <!-- Failed -->
-                                        <Button Style="{StaticResource Button.Ghost}" Content="Open logs" Command="{Binding OpenLogsFolderCommand}" Margin="0,0,8,0"
-                                                Visibility="{Binding IsInstallFailed, Converter={StaticResource BooleanToVisibilityConverter}}" />
-                                        <!-- Finished -->
-                                        <Button Style="{StaticResource Button.Glass}" MinWidth="96" Content="Close" Command="{Binding FinishInstallCommand}"
-                                                Visibility="{Binding IsInstallStopped, Converter={StaticResource BooleanToVisibilityConverter}}" />
-                                        <Button Style="{StaticResource Button.Primary}" MinWidth="112" Margin="8,0,0,0" Command="{Binding RetryInstallCommand}"
-                                                Visibility="{Binding IsInstallStopped, Converter={StaticResource BooleanToVisibilityConverter}}">
-                                            <TextBlock>
-                                                <TextBlock.Style>
-                                                    <Style TargetType="TextBlock">
-                                                        <Setter Property="Text" Value="Try again" />
-                                                        <Style.Triggers>
-                                                            <DataTrigger Binding="{Binding IsInstallCancelled}" Value="True">
-                                                                <Setter Property="Text" Value="Resume" />
-                                                            </DataTrigger>
-                                                        </Style.Triggers>
-                                                    </Style>
-                                                </TextBlock.Style>
-                                            </TextBlock>
-                                        </Button>
-                                        <Button Style="{StaticResource Button.Glass}" MinWidth="96" Content="Done" Command="{Binding FinishInstallCommand}"
-                                                Visibility="{Binding IsInstallSucceeded, Converter={StaticResource BooleanToVisibilityConverter}}" />
-                                        <Button Style="{StaticResource Button.Primary}" MinWidth="120" Margin="8,0,0,0" Command="{Binding PlayCommand}"
-                                                Visibility="{Binding IsInstallSucceeded, Converter={StaticResource BooleanToVisibilityConverter}}">
-                                            <StackPanel Orientation="Horizontal">
-                                                <ContentControl Style="{StaticResource Icon.Filled}" Tag="{StaticResource Icon.Play}" Width="12" Height="12" Foreground="{StaticResource Brush.AccentInk}" />
-                                                <TextBlock Text="Play" Margin="9,0,0,0" VerticalAlignment="Center" />
+                        <!-- SETTINGS -->
+                        <Grid Style="{StaticResource Page}" Visibility="{Binding IsSettings, Converter={StaticResource BooleanToVisibilityConverter}}">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+                            <StackPanel Margin="0,8,0,24">
+                                <TextBlock Text="Settings" Style="{StaticResource Text.PageTitle}" />
+                                <TextBlock Text="Changes are saved automatically" Style="{StaticResource Text.Body}" FontSize="14" Margin="0,4,0,0" />
+                            </StackPanel>
+                            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="16" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <c:GlassPanel VerticalAlignment="Top" Padding="24">
+                                        <StackPanel>
+                                            <TextBlock Text="Installation" Style="{StaticResource Text.Title}" />
+                                            <CheckBox Style="{StaticResource Switch}" Margin="0,20,0,0" IsChecked="{Binding LaunchAfterInstall}">
+                                                <StackPanel>
+                                                    <TextBlock Text="Launch Minecraft after installation" Style="{StaticResource Text.Base}" FontWeight="Medium" />
+                                                    <TextBlock Text="Start the game when the selected build is ready" Style="{StaticResource Text.Body}" Margin="0,4,0,0" />
+                                                </StackPanel>
+                                            </CheckBox>
+                                            <Rectangle Height="1" Fill="{StaticResource Brush.Line}" Margin="0,20" />
+                                            <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding PreserveDataByDefault}">
+                                                <StackPanel>
+                                                    <TextBlock Text="Keep worlds and packs" Style="{StaticResource Text.Base}" FontWeight="Medium" />
+                                                    <TextBlock Text="Restore your saved worlds and resource packs after switching versions" Style="{StaticResource Text.Body}" Margin="0,4,0,0" />
+                                                </StackPanel>
+                                            </CheckBox>
+                                            <Rectangle Height="1" Fill="{StaticResource Brush.Line}" Margin="0,20" />
+                                            <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding OpenDiscordAfterFirstInstall}">
+                                                <StackPanel>
+                                                    <TextBlock Text="Open Discord after the first install" Style="{StaticResource Text.Base}" FontWeight="Medium" />
+                                                    <TextBlock Text="Open the Erase community invite" Style="{StaticResource Text.Body}" Margin="0,4,0,0" />
+                                                </StackPanel>
+                                            </CheckBox>
+                                            <Rectangle Height="1" Fill="{StaticResource Brush.Line}" Margin="0,20" />
+                                            <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding LoadClient}">
+                                                <StackPanel>
+                                                    <TextBlock Text="Load Erase Client" Style="{StaticResource Text.Base}" FontWeight="Medium" />
+                                                    <TextBlock Text="Press Right Shift in game to open the HUD menu" Style="{StaticResource Text.Body}" Margin="0,4,0,0" />
+                                                </StackPanel>
+                                            </CheckBox>
+                                        </StackPanel>
+                                    </c:GlassPanel>
+
+                                    <StackPanel Grid.Column="2">
+                                        <c:GlassPanel Padding="24">
+                                            <StackPanel>
+                                                <Grid>
+                                                    <TextBlock Text="Storage" Style="{StaticResource Text.Title}" />
+                                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                                        <TextBlock Text="Cache" Style="{StaticResource Text.Label}" Margin="0,0,8,0" VerticalAlignment="Center" />
+                                                        <Border Style="{StaticResource Chip}">
+                                                            <TextBlock Text="{Binding CacheSizeText}" Style="{StaticResource Text.Mono}" />
+                                                        </Border>
+                                                    </StackPanel>
+                                                </Grid>
+                                                <TextBlock Text="Clear downloaded files to free up space. Your worlds and installed game stay on this PC." Style="{StaticResource Text.Body}" Margin="0,12,0,16" />
+                                                <UniformGrid Columns="2" Margin="-4,0">
+                                                    <Button Style="{StaticResource Button.Glass}" Padding="12,0" Command="{Binding OpenLauncherFolderCommand}" Margin="4">
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <ContentControl Style="{StaticResource Icon}" Tag="{StaticResource Icon.Folder}" Width="16" Height="16" Foreground="{StaticResource Brush.Text}" />
+                                                            <TextBlock Text="Launcher folder" Margin="8,0,0,0" VerticalAlignment="Center" />
+                                                        </StackPanel>
+                                                    </Button>
+                                                    <Button Style="{StaticResource Button.Glass}" Padding="12,0" Command="{Binding ClearCacheCommand}" Margin="4">
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <ContentControl Style="{StaticResource Icon}" Tag="{StaticResource Icon.Trash}" Width="16" Height="16" Foreground="{StaticResource Brush.Text}" />
+                                                            <TextBlock Text="Clear cache" Margin="8,0,0,0" VerticalAlignment="Center" />
+                                                        </StackPanel>
+                                                    </Button>
+                                                    <Button Style="{StaticResource Button.Glass}" Padding="12,0" Command="{Binding OpenLogsFolderCommand}" Margin="4">
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <ContentControl Style="{StaticResource Icon}" Tag="{StaticResource Icon.FileText}" Width="16" Height="16" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                                                            <TextBlock Text="Logs" Margin="8,0,0,0" VerticalAlignment="Center" />
+                                                        </StackPanel>
+                                                    </Button>
+                                                    <Button Style="{StaticResource Button.Glass}" Padding="12,0" Command="{Binding OpenBackupsFolderCommand}" Margin="4">
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <ContentControl Style="{StaticResource Icon}" Tag="{StaticResource Icon.Folder}" Width="16" Height="16" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                                                            <TextBlock Text="Backups" Margin="8,0,0,0" VerticalAlignment="Center" />
+                                                        </StackPanel>
+                                                    </Button>
+                                                </UniformGrid>
+                                                <TextBlock Text="{Binding StorageMessage}" Margin="0,4,0,0">
+                                                    <TextBlock.Style>
+                                                        <Style TargetType="TextBlock" BasedOn="{StaticResource Text.Body}">
+                                                            <Style.Triggers>
+                                                                <Trigger Property="Text" Value="">
+                                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                                </Trigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </TextBlock.Style>
+                                                </TextBlock>
                                             </StackPanel>
-                                        </Button>
+                                        </c:GlassPanel>
+
+                                        <c:GlassPanel Padding="24" Margin="0,16,0,0">
+                                            <StackPanel>
+                                                <Grid>
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <Border Width="36" Height="36" CornerRadius="10" BorderBrush="{StaticResource Brush.LineStrong}" BorderThickness="1">
+                                                            <Border.Background>
+                                                                <ImageBrush ImageSource="pack://application:,,,/Assets/erase-logo.jpg" Stretch="UniformToFill" Viewbox="0.25,0.25,0.5,0.5" />
+                                                            </Border.Background>
+                                                        </Border>
+                                                        <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+                                                            <TextBlock Text="Erase Launcher" Style="{StaticResource Text.Title}" FontSize="15" />
+                                                            <TextBlock Style="{StaticResource Text.Mono}" Margin="0,1,0,0">
+                                                                <Run Text="Version" FontFamily="{StaticResource Font.Body}" /> <Run Text="{Binding LauncherVersion, Mode=OneWay}" />
+                                                            </TextBlock>
+                                                        </StackPanel>
+                                                    </StackPanel>
+                                                    <Button Style="{StaticResource Button.Glass}" HorizontalAlignment="Right" VerticalAlignment="Center" Command="{Binding OpenDiscordCommand}">
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <TextBlock Text="Discord" VerticalAlignment="Center" />
+                                                            <ContentControl Style="{StaticResource Icon}" Tag="{StaticResource Icon.External}" Width="16" Height="16" Margin="8,0,0,0" Foreground="{StaticResource Brush.Text2}" />
+                                                        </StackPanel>
+                                                    </Button>
+                                                </Grid>
+                                                <TextBlock Text="Community launcher developed independently of Mojang and Microsoft." Style="{StaticResource Text.Body}" Margin="0,16,0,0" />
+                                            </StackPanel>
+                                        </c:GlassPanel>
                                     </StackPanel>
                                 </Grid>
-                            </StackPanel>
-                        </c:GlassPanel>
+                            </ScrollViewer>
+                        </Grid>
+
+                        <!-- INSTALLATION -->
+                        <Grid Style="{StaticResource Page}" Visibility="{Binding IsInstallation, Converter={StaticResource BooleanToVisibilityConverter}}">
+                            <Border CornerRadius="14">
+                                <Border.Background>
+                                    <ImageBrush ImageSource="pack://application:,,,/Assets/camp.jpg" Stretch="UniformToFill" />
+                                </Border.Background>
+                                <Border CornerRadius="14" Background="{StaticResource SceneShade}" />
+                            </Border>
+                            <c:GlassPanel Width="680" HorizontalAlignment="Center" VerticalAlignment="Center" CornerRadius="16" Padding="32">
+                                <StackPanel>
+                                    <StackPanel Orientation="Horizontal">
+                                        <Border Style="{StaticResource Chip}">
+                                            <TextBlock Style="{StaticResource Text.Mono}">
+                                                <Run Text="Minecraft" FontFamily="{StaticResource Font.Body}" /> <Run Text="{Binding SelectedVersion.Id, Mode=OneWay}" />
+                                            </TextBlock>
+                                        </Border>
+                                    </StackPanel>
+
+                                    <Grid Margin="0,16,0,0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="{Binding InstallationTitle}" Style="{StaticResource Text.PageTitle}" FontSize="24" TextWrapping="Wrap" VerticalAlignment="Bottom" Margin="0,0,16,4" />
+                                        <TextBlock Grid.Column="1" Text="{Binding InstallationPercentText}" FontFamily="{StaticResource Font.Mono}" FontSize="40" FontWeight="SemiBold" VerticalAlignment="Bottom">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Foreground" Value="{StaticResource Brush.Text}" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsInstallSucceeded}" Value="True">
+                                                            <Setter Property="Foreground" Value="{StaticResource Brush.Accent}" />
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding IsInstallStopped}" Value="True">
+                                                            <Setter Property="Foreground" Value="{StaticResource Brush.Text3}" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </Grid>
+
+                                    <!-- Installation progress -->
+                                    <Grid Height="10" Margin="0,18,0,0">
+                                        <Border CornerRadius="5" Background="{StaticResource Brush.Track}" />
+                                        <Border CornerRadius="5" HorizontalAlignment="Left" c:SmoothProgress.Fraction="{Binding InstallationFraction}">
+                                            <Border.Style>
+                                                <Style TargetType="Border">
+                                                    <Setter Property="Background" Value="{StaticResource Brush.AccentFill}" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsInstallFailed}" Value="True">
+                                                            <Setter Property="Background" Value="{StaticResource Brush.Danger}" />
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding IsInstallCancelled}" Value="True">
+                                                            <Setter Property="Background" Value="{StaticResource Brush.Text3}" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Border.Style>
+
+                                        </Border>
+                                    </Grid>
+
+                                    <TextBlock Text="{Binding InstallationDetail}" Style="{StaticResource Text.Mono}" Margin="0,12,0,0" MinHeight="16" TextWrapping="Wrap"
+                                               Visibility="{Binding IsInstallFailed, Converter={StaticResource InverseBooleanToVisibilityConverter}}" />
+
+                                    <Border Margin="0,16,0,0" Padding="14,12" CornerRadius="12" Background="{StaticResource Brush.DangerSoft}" BorderBrush="{StaticResource Brush.DangerLine}" BorderThickness="1"
+                                            Visibility="{Binding IsInstallFailed, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <ContentControl Style="{StaticResource Icon}" Tag="{StaticResource Icon.Alert}" Width="18" Height="18" VerticalAlignment="Top" Margin="0,1,0,0" Foreground="{StaticResource Brush.Danger}" />
+                                            <ScrollViewer Grid.Column="1" MaxHeight="112" Margin="12,0,0,0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                                <TextBox Text="{Binding InstallationDetail, Mode=OneWay}" TextWrapping="Wrap" IsReadOnly="True" BorderThickness="0" Background="Transparent" Foreground="{StaticResource Brush.Text}" FontSize="14" Padding="0,0,8,0" />
+                                            </ScrollViewer>
+                                        </Grid>
+                                    </Border>
+
+                                    <!-- Steps -->
+                                    <Grid Margin="0,24,0,0">
+                                        <Rectangle Height="1" Fill="{StaticResource Brush.LineStrong}" VerticalAlignment="Top" Margin="56,11,56,0" />
+                                        <ItemsControl ItemsSource="{Binding Steps}" Focusable="False">
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <UniformGrid Rows="1" />
+                                                </ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate DataType="{x:Type vm:InstallStepViewModel}">
+                                                    <StackPanel HorizontalAlignment="Center">
+                                                        <Grid Width="24" Height="24">
+                                                            <Ellipse x:Name="Dot" Fill="#FF11141A" Stroke="{StaticResource Brush.LineStrong}" StrokeThickness="1.5" />
+                                                            <Ellipse x:Name="Core" Width="8" Height="8" Fill="{StaticResource Brush.Text3}" Opacity="0.6" />
+                                                            <ContentControl x:Name="Mark" Style="{StaticResource Icon}" Width="16" Height="16" Visibility="Collapsed" Foreground="{StaticResource Brush.AccentInk}" Tag="{StaticResource Icon.Check}" />
+                                                        </Grid>
+                                                        <TextBlock x:Name="Label" Text="{Binding Title}" Style="{StaticResource Text.Label}" HorizontalAlignment="Center" Margin="0,8,0,0" />
+                                                    </StackPanel>
+                                                    <DataTemplate.Triggers>
+                                                        <DataTrigger Binding="{Binding IsActive}" Value="True">
+                                                            <Setter TargetName="Dot" Property="Stroke" Value="{StaticResource Brush.Accent}" />
+                                                            <Setter TargetName="Dot" Property="Fill" Value="#FF132011" />
+                                                            <Setter TargetName="Core" Property="Fill" Value="{StaticResource Brush.Accent}" />
+                                                            <Setter TargetName="Core" Property="Opacity" Value="1" />
+                                                            <Setter TargetName="Label" Property="Foreground" Value="{StaticResource Brush.Text}" />
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding IsDone}" Value="True">
+                                                            <Setter TargetName="Dot" Property="Fill" Value="{StaticResource Brush.Accent}" />
+                                                            <Setter TargetName="Dot" Property="Stroke" Value="{StaticResource Brush.Accent}" />
+                                                            <Setter TargetName="Core" Property="Visibility" Value="Collapsed" />
+                                                            <Setter TargetName="Mark" Property="Visibility" Value="Visible" />
+                                                            <Setter TargetName="Label" Property="Foreground" Value="{StaticResource Brush.Text2}" />
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding IsFailed}" Value="True">
+                                                            <Setter TargetName="Dot" Property="Fill" Value="{StaticResource Brush.Danger}" />
+                                                            <Setter TargetName="Dot" Property="Stroke" Value="{StaticResource Brush.Danger}" />
+                                                            <Setter TargetName="Core" Property="Visibility" Value="Collapsed" />
+                                                            <Setter TargetName="Mark" Property="Visibility" Value="Visible" />
+                                                            <Setter TargetName="Mark" Property="Tag" Value="{StaticResource Icon.Close}" />
+                                                            <Setter TargetName="Mark" Property="Foreground" Value="#FF2A0A0A" />
+                                                            <Setter TargetName="Label" Property="Foreground" Value="{StaticResource Brush.Danger}" />
+                                                        </DataTrigger>
+                                                    </DataTemplate.Triggers>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </Grid>
+
+                                    <Rectangle Height="1" Fill="{StaticResource Brush.Line}" Margin="0,24,0,20" />
+
+                                    <Grid>
+                                        <TextBlock VerticalAlignment="Center" Margin="0,0,16,0" MaxWidth="300" HorizontalAlignment="Left">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock" BasedOn="{StaticResource Text.Body}">
+                                                    <Setter Property="Text" Value="Downloads are verified before installation." />
+                                                    <Style.Triggers>
+                                                        <MultiDataTrigger>
+                                                            <MultiDataTrigger.Conditions>
+                                                                <Condition Binding="{Binding IsInstallRunning}" Value="True" />
+                                                                <Condition Binding="{Binding CanCancelInstallation}" Value="False" />
+                                                            </MultiDataTrigger.Conditions>
+                                                            <Setter Property="Text" Value="Keep the launcher open until Windows finishes." />
+                                                        </MultiDataTrigger>
+                                                        <DataTrigger Binding="{Binding IsInstallSucceeded}" Value="True">
+                                                            <Setter Property="Text" Value="Minecraft is ready to play" />
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding IsInstallFailed}" Value="True">
+                                                            <Setter Property="Text" Value="Check the installation log for details." />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                            <!-- Running -->
+                                            <Button Style="{StaticResource Button.Glass}" MinWidth="104" Content="Cancel" Command="{Binding CancelInstallationCommand}"
+                                                    Visibility="{Binding IsInstallRunning, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                                            <!-- Failed -->
+                                            <Button Style="{StaticResource Button.Ghost}" Content="Open logs" Command="{Binding OpenLogsFolderCommand}" Margin="0,0,8,0"
+                                                    Visibility="{Binding IsInstallFailed, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                                            <!-- Finished -->
+                                            <Button Style="{StaticResource Button.Glass}" MinWidth="96" Content="Close" Command="{Binding FinishInstallCommand}"
+                                                    Visibility="{Binding IsInstallStopped, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                                            <Button Style="{StaticResource Button.Primary}" MinWidth="112" Margin="8,0,0,0" Command="{Binding RetryInstallCommand}"
+                                                    Visibility="{Binding IsInstallStopped, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                                <TextBlock>
+                                                    <TextBlock.Style>
+                                                        <Style TargetType="TextBlock">
+                                                            <Setter Property="Text" Value="Try again" />
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding IsInstallCancelled}" Value="True">
+                                                                    <Setter Property="Text" Value="Resume" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </TextBlock.Style>
+                                                </TextBlock>
+                                            </Button>
+                                            <Button Style="{StaticResource Button.Glass}" MinWidth="96" Content="Done" Command="{Binding FinishInstallCommand}"
+                                                    Visibility="{Binding IsInstallSucceeded, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                                            <Button Style="{StaticResource Button.Primary}" MinWidth="120" Margin="8,0,0,0" Command="{Binding PlayCommand}"
+                                                    Visibility="{Binding IsInstallSucceeded, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <ContentControl Style="{StaticResource Icon.Filled}" Tag="{StaticResource Icon.Play}" Width="12" Height="12" Foreground="{StaticResource Brush.AccentInk}" />
+                                                    <TextBlock Text="Play" Margin="8,0,0,0" VerticalAlignment="Center" />
+                                                </StackPanel>
+                                            </Button>
+                                        </StackPanel>
+                                    </Grid>
+                                </StackPanel>
+                            </c:GlassPanel>
+                        </Grid>
                     </Grid>
                 </Grid>
-            </Grid>
 
-            <!-- DIALOGS -->
-            <Grid Visibility="{Binding IsDialogOpen, Converter={StaticResource BooleanToVisibilityConverter}}" Style="{StaticResource Page}">
-                <Border Background="#C007090D">
-                    <Border.InputBindings>
-                        <MouseBinding MouseAction="LeftClick" Command="{Binding CloseDialogsCommand}" />
-                    </Border.InputBindings>
-                </Border>
+                <!-- DIALOGS -->
+                <Grid KeyboardNavigation.TabNavigation="Cycle" KeyboardNavigation.ControlTabNavigation="Cycle" Visibility="{Binding IsDialogOpen, Converter={StaticResource BooleanToVisibilityConverter}}" Style="{StaticResource Page}">
+                    <Border Background="#C007090D">
+                        <Border.InputBindings>
+                            <MouseBinding MouseAction="LeftClick" Command="{Binding CloseDialogsCommand}" />
+                        </Border.InputBindings>
+                    </Border>
 
-                <c:GlassPanel Width="440" HorizontalAlignment="Center" VerticalAlignment="Center" CornerRadius="16" Padding="28"
-                              Background="{StaticResource Brush.GlassFillStrong}"
-                              Visibility="{Binding IsConfirmationOpen, Converter={StaticResource BooleanToVisibilityConverter}}">
-                    <StackPanel>
-                        <TextBlock Style="{StaticResource Text.PageTitle}" FontSize="22" TextWrapping="Wrap">
-                            <Run Text="Install Minecraft" /> <Run Text="{Binding SelectedVersion.Id, Mode=OneWay}" FontFamily="{StaticResource Font.Mono}" Foreground="{StaticResource Brush.Accent}" /><Run Text="?" />
-                        </TextBlock>
-                        <TextBlock Text="Erase downloads and verifies every file before Windows changes anything." Style="{StaticResource Text.Body}" FontSize="14" Margin="0,8,0,0" />
+                    <c:GlassPanel Width="464" HorizontalAlignment="Center" VerticalAlignment="Center" CornerRadius="16" Padding="28"
+                                  Background="{StaticResource Brush.GlassFillStrong}"
+                                  Visibility="{Binding IsConfirmationOpen, Converter={StaticResource BooleanToVisibilityConverter}}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource Text.PageTitle}" FontSize="22" TextWrapping="Wrap">
+                                <Run Text="Install Minecraft" /> <Run Text="{Binding SelectedVersion.Id, Mode=OneWay}" FontFamily="{StaticResource Font.Mono}" Foreground="{StaticResource Brush.Accent}" /><Run Text="?" />
+                            </TextBlock>
+                            <TextBlock Text="Erase checks the downloaded files before installing Minecraft." Style="{StaticResource Text.Body}" FontSize="14" Margin="0,8,0,0" />
 
-                        <Border Margin="0,20,0,0" Padding="16,4" CornerRadius="12" Background="#0AFFFFFF" BorderBrush="{StaticResource Brush.Line}" BorderThickness="1">
-                            <StackPanel>
-                                <Grid Margin="0,10">
-                                    <TextBlock Text="Download size" Style="{StaticResource Text.Body}" />
-                                    <TextBlock Text="{Binding SelectedVersion.SizeText}" Style="{StaticResource Text.Mono}" Foreground="{StaticResource Brush.Text}" HorizontalAlignment="Right" />
-                                </Grid>
-                                <Rectangle Height="1" Fill="{StaticResource Brush.Line}" />
-                                <TextBlock Text="{Binding ReplaceNotice}" Style="{StaticResource Text.Body}" Margin="0,10" />
-                            </StackPanel>
-                        </Border>
-
-                        <CheckBox Style="{StaticResource Switch}" Margin="0,18,0,0" IsChecked="{Binding PreserveData}">
-                            <StackPanel>
-                                <TextBlock Text="Keep worlds and packs" Style="{StaticResource Text.Base}" FontWeight="Medium" />
-                                <TextBlock Text="A backup is kept in the launcher folder either way." Style="{StaticResource Text.Body}" Margin="0,2,0,0" />
-                            </StackPanel>
-                        </CheckBox>
-
-                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,26,0,0">
-                            <Button Style="{StaticResource Button.Glass}" MinWidth="96" Content="Cancel" Command="{Binding CancelConfirmationCommand}" />
-                            <Button Style="{StaticResource Button.Primary}" MinWidth="120" Margin="8,0,0,0" Command="{Binding ConfirmInstallCommand}" IsDefault="{Binding IsConfirmationOpen}">
-                                <StackPanel Orientation="Horizontal">
-                                    <ContentControl Style="{StaticResource Icon}" Tag="{StaticResource Icon.Download}" Width="16" Height="16" Foreground="{StaticResource Brush.AccentInk}" />
-                                    <TextBlock Text="Install" Margin="8,0,0,0" VerticalAlignment="Center" />
+                            <Border Margin="0,20,0,0" Padding="16,4" CornerRadius="12" Background="#0AFFFFFF" BorderBrush="{StaticResource Brush.Line}" BorderThickness="1">
+                                <StackPanel>
+                                    <Grid Margin="0,10">
+                                        <TextBlock Text="Download size" Style="{StaticResource Text.Body}" />
+                                        <TextBlock Text="{Binding SelectedVersion.SizeText}" Style="{StaticResource Text.Mono}" Foreground="{StaticResource Brush.Text}" HorizontalAlignment="Right" />
+                                    </Grid>
+                                    <Rectangle Height="1" Fill="{StaticResource Brush.Line}" />
+                                    <TextBlock Text="{Binding ReplaceNotice}" Style="{StaticResource Text.Body}" Margin="0,10" />
                                 </StackPanel>
-                            </Button>
-                        </StackPanel>
-                    </StackPanel>
-                </c:GlassPanel>
+                            </Border>
 
-                <c:GlassPanel Width="420" HorizontalAlignment="Center" VerticalAlignment="Center" CornerRadius="16" Padding="28"
-                              Background="{StaticResource Brush.GlassFillStrong}"
-                              Visibility="{Binding IsCloseWarningOpen, Converter={StaticResource BooleanToVisibilityConverter}}">
-                    <StackPanel>
-                        <TextBlock Text="Installation in progress" Style="{StaticResource Text.PageTitle}" FontSize="22" />
-                        <TextBlock Text="Closing now could leave Minecraft half installed. Cancel the installation first, or wait until it finishes." Style="{StaticResource Text.Body}" FontSize="14" Margin="0,8,0,0" />
-                        <Button Style="{StaticResource Button.Primary}" MinWidth="96" HorizontalAlignment="Right" Margin="0,24,0,0" Content="Got it" Command="{Binding DismissCloseWarningCommand}" />
-                    </StackPanel>
-                </c:GlassPanel>
-            </Grid>
+                            <CheckBox Style="{StaticResource Switch}" Margin="0,18,0,0" IsChecked="{Binding PreserveData}">
+                                <StackPanel>
+                                    <TextBlock Text="Keep worlds and packs" Style="{StaticResource Text.Base}" FontWeight="Medium" />
+                                    <TextBlock Text="A backup is kept in the launcher folder either way." Style="{StaticResource Text.Body}" Margin="0,4,0,0" />
+                                </StackPanel>
+                            </CheckBox>
+
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,24,0,0">
+                                <Button IsVisibleChanged="DialogAction_OnIsVisibleChanged" Style="{StaticResource Button.Glass}" MinWidth="96" Content="Cancel" Command="{Binding CancelConfirmationCommand}" />
+                                <Button Style="{StaticResource Button.Primary}" MinWidth="120" Margin="8,0,0,0" Command="{Binding ConfirmInstallCommand}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <ContentControl Style="{StaticResource Icon}" Tag="{StaticResource Icon.Download}" Width="16" Height="16" Foreground="{StaticResource Brush.AccentInk}" />
+                                        <TextBlock Text="Install" Margin="8,0,0,0" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Button>
+                            </StackPanel>
+                        </StackPanel>
+                    </c:GlassPanel>
+
+                    <c:GlassPanel Width="464" HorizontalAlignment="Center" VerticalAlignment="Center" CornerRadius="16" Padding="28"
+                                  Background="{StaticResource Brush.GlassFillStrong}"
+                                  Visibility="{Binding IsCloseWarningOpen, Converter={StaticResource BooleanToVisibilityConverter}}">
+                        <StackPanel>
+                            <TextBlock Text="Installation in progress" Style="{StaticResource Text.PageTitle}" FontSize="22" />
+                            <TextBlock Text="Closing now could leave Minecraft half installed. Cancel the installation first, or wait until it finishes." Style="{StaticResource Text.Body}" FontSize="14" Margin="0,8,0,0" />
+                            <Button Style="{StaticResource Button.Primary}" MinWidth="96" HorizontalAlignment="Right" Margin="0,24,0,0" IsVisibleChanged="DialogAction_OnIsVisibleChanged" Content="Back to launcher" Command="{Binding DismissCloseWarningCommand}" />
+                        </StackPanel>
+                    </c:GlassPanel>
+                </Grid>
         </Grid>
-    </Grid>
+            </Grid>
+    </Viewbox>
 </Window>

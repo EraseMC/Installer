@@ -10,7 +10,7 @@
         <Setter Property="Control.Template">
             <Setter.Value>
                 <ControlTemplate>
-                    <Border Margin="-3" CornerRadius="12" BorderBrush="{StaticResource Brush.AccentLine}" BorderThickness="2" />
+                    <Border Margin="-3" CornerRadius="12" BorderBrush="{StaticResource Brush.Accent}" BorderThickness="2" />
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
@@ -117,8 +117,8 @@
                 <Trigger.EnterActions>
                     <BeginStoryboard>
                         <Storyboard>
-                            <DoubleAnimation Storyboard.TargetName="Scale" Storyboard.TargetProperty="ScaleX" To="0.97" Duration="0:0:0.12" EasingFunction="{StaticResource Ease.Out}" />
-                            <DoubleAnimation Storyboard.TargetName="Scale" Storyboard.TargetProperty="ScaleY" To="0.97" Duration="0:0:0.12" EasingFunction="{StaticResource Ease.Out}" />
+                            <DoubleAnimation Storyboard.TargetName="Scale" Storyboard.TargetProperty="ScaleX" To="0.985" Duration="0:0:0.12" EasingFunction="{StaticResource Ease.Out}" />
+                            <DoubleAnimation Storyboard.TargetName="Scale" Storyboard.TargetProperty="ScaleY" To="0.985" Duration="0:0:0.12" EasingFunction="{StaticResource Ease.Out}" />
                         </Storyboard>
                     </BeginStoryboard>
                 </Trigger.EnterActions>

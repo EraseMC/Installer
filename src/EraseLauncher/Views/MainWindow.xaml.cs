@@ -7,7 +7,26 @@ namespace EraseLauncher.Views;
 
 public partial class MainWindow : Window
 {
-    public MainWindow() => InitializeComponent();
+    public MainWindow()
+    {
+        InitializeComponent();
+        // Keep the entire launcher in the work area on scaled laptop displays.
+        var workArea = SystemParameters.WorkArea;
+        var scale = Math.Min(1, Math.Min(workArea.Width / Width, workArea.Height / Height));
+        Width *= scale;
+        Height *= scale;
+    }
+
+    private void DialogAction_OnIsVisibleChanged(object sender, DependencyPropertyChangedEventArgs e)
+    {
+        if (e.NewValue is true && sender is UIElement action)
+        {
+            Dispatcher.InvokeAsync(() =>
+            {
+                if (action.IsVisible) action.Focus();
+            }, System.Windows.Threading.DispatcherPriority.Input);
+        }
+    }
 
     protected override void OnClosing(CancelEventArgs e)
     {

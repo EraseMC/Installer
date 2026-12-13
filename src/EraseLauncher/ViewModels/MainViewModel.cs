@@ -182,10 +182,10 @@ public sealed class MainViewModel : ObservableObject
         : Versions.FirstOrDefault(card => card.IsInstalled)?.Id ?? _installation.Version.ToString();
 
     public string InstalledDetail => _installation is null
-        ? "Pick a version to install Minecraft Bedrock."
+        ? "Choose a version to install on this PC"
         : Versions.Any(card => card.IsInstalled)
-            ? "Minecraft Bedrock is installed and ready to play."
-            : "This Minecraft build is not one of the Erase versions.";
+            ? "Ready to play"
+            : "This build is outside the Erase catalog";
 
     // Installation
 
@@ -283,8 +283,8 @@ public sealed class MainViewModel : ObservableObject
     }
 
     public string ReplaceNotice => _installation is null
-        ? "Minecraft is not installed yet, nothing will be replaced."
-        : $"Replaces the installed version ({InstalledVersionText}).";
+        ? "No installed version will be replaced"
+        : $"Replaces Minecraft {InstalledVersionText}";
 
     // Dialogs
 
@@ -404,7 +404,7 @@ public sealed class MainViewModel : ObservableObject
             }
 
             ManifestState = ManifestState.Online;
-            ManifestStatus = Versions.Count == 1 ? "Online, 1 version available" : $"Online, {Versions.Count} versions available";
+            ManifestStatus = Versions.Count == 1 ? "1 version available" : $"{Versions.Count} versions available";
         }
         catch (Exception exception)
         {

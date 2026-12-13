@@ -18,9 +18,19 @@ public sealed class VersionCardViewModel(MinecraftVersion version) : ObservableO
     public string DisplayName => Version.DisplayName;
     public bool IsGdk => Version.Format == PackageFormat.Msixvc;
 
-    public string Subtitle => IsGdk
-        ? $"{Version.DisplayName}  ·  GDK, needs your Minecraft licence"
-        : Version.DisplayName;
+    public string Subtitle
+    {
+        get
+        {
+            var name = DisplayName.EndsWith(" " + Id, StringComparison.OrdinalIgnoreCase)
+                ? DisplayName[..^(Id.Length + 1)].TrimEnd()
+                : DisplayName;
+            if (string.IsNullOrWhiteSpace(name) || name == Id) name = "Minecraft Bedrock";
+            return IsGdk ? $"{name} · Requires a Minecraft licence and Gaming Services" : name;
+        }
+    }
+
+    public string ActionLabel => $"{ActionText} Minecraft {Id}";
     public long DownloadSize => Version.Package.Size + Version.Dependencies.Sum(dependency => dependency.Size);
     public string SizeText => Format.Bytes(DownloadSize);
 
@@ -32,6 +42,7 @@ public sealed class VersionCardViewModel(MinecraftVersion version) : ObservableO
             if (SetProperty(ref _isInstalled, value))
             {
                 OnPropertyChanged(nameof(ActionText));
+                OnPropertyChanged(nameof(ActionLabel));
             }
         }
     }
