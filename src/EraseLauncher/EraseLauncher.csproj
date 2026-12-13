@@ -12,7 +12,7 @@
     <ApplicationIcon>Assets\erase.ico</ApplicationIcon>
     <AssemblyName>EraseLauncher</AssemblyName>
     <RootNamespace>EraseLauncher</RootNamespace>
-    <Version>0.2.0</Version>
+    <Version>0.3.0</Version>
     <PublishSingleFile>true</PublishSingleFile>
     <SelfContained>true</SelfContained>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
