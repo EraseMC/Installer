@@ -21,7 +21,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Resource Include="Assets\Fonts\*.ttf" />
-    <Resource Include="Assets\*.jpg" />
+    <Resource Include="Assets\*.jpg" Exclude="Assets\erase-logo.jpg" />
     <Resource Include="Assets\erase.ico" />
   </ItemGroup>
 </Project>

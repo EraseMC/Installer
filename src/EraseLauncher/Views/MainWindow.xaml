@@ -53,12 +53,8 @@
                     <!-- Title bar -->
                     <Grid Background="Transparent" MouseLeftButtonDown="TitleBar_OnMouseLeftButtonDown">
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Left" Margin="24,0,0,0">
-                            <Border Width="32" Height="32" CornerRadius="9" BorderBrush="{StaticResource Brush.LineStrong}" BorderThickness="1">
-                                <Border.Background>
-                                    <ImageBrush ImageSource="pack://application:,,,/Assets/erase-logo.jpg" Stretch="UniformToFill" Viewbox="0.25,0.25,0.5,0.5" />
-                                </Border.Background>
-                            </Border>
-                            <TextBlock Text="Erase" Style="{StaticResource Text.Title}" FontSize="16" Margin="12,0,0,1" VerticalAlignment="Center" />
+                            <Image Source="{StaticResource EraseMark}" Width="28" Height="28" />
+                            <TextBlock Text="erase" Style="{StaticResource Text.Title}" FontSize="22" Margin="10,0,0,0" VerticalAlignment="Center" />
                             <TextBlock Text="Launcher" Style="{StaticResource Text.Label}" FontSize="13" Margin="6,1,0,0" VerticalAlignment="Center" />
                         </StackPanel>
 
@@ -421,11 +417,7 @@
                                             <StackPanel>
                                                 <Grid>
                                                     <StackPanel Orientation="Horizontal">
-                                                        <Border Width="36" Height="36" CornerRadius="10" BorderBrush="{StaticResource Brush.LineStrong}" BorderThickness="1">
-                                                            <Border.Background>
-                                                                <ImageBrush ImageSource="pack://application:,,,/Assets/erase-logo.jpg" Stretch="UniformToFill" Viewbox="0.25,0.25,0.5,0.5" />
-                                                            </Border.Background>
-                                                        </Border>
+                                                        <Image Source="{StaticResource EraseMark}" Width="36" Height="36" />
                                                         <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
                                                             <TextBlock Text="Erase Launcher" Style="{StaticResource Text.Title}" FontSize="15" />
                                                             <TextBlock Style="{StaticResource Text.Mono}" Margin="0,1,0,0">
