@@ -8,6 +8,13 @@ public sealed class VersionCardViewModel(MinecraftVersion version) : ObservableO
 
     public MinecraftVersion Version { get; } = version;
     public string Id => Version.Id;
+    public string Artwork => "pack://application:,,,/Assets/" + (Id switch
+    {
+        "1.16.100" => "practice.jpg",
+        "1.18.12" => "anarchy.jpg",
+        "1.21.50" => "camp.jpg",
+        _ => "night.jpg",
+    });
     public string DisplayName => Version.DisplayName;
     public bool IsGdk => Version.Format == PackageFormat.Msixvc;
 

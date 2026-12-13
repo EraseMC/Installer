@@ -50,7 +50,7 @@
         </Setter>
     </Style>
 
-    <!-- Glass surface -->
+    <!-- Panel surface -->
     <Style TargetType="c:GlassPanel">
         <Setter Property="Background" Value="{StaticResource Brush.GlassFill}" />
         <Setter Property="BorderBrush" Value="{StaticResource Brush.GlassStroke}" />
@@ -64,15 +64,6 @@
                     <Grid>
                         <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}" />
-                        <!-- The sheen fades out over a fixed 72px so it never sizes the panel. -->
-                        <Border Margin="1" IsHitTestVisible="False" CornerRadius="{TemplateBinding CornerRadius}">
-                            <Border.Background>
-                                <LinearGradientBrush MappingMode="Absolute" StartPoint="0,0" EndPoint="0,72">
-                                    <GradientStop Color="#0DFFFFFF" Offset="0" />
-                                    <GradientStop Color="#00FFFFFF" Offset="1" />
-                                </LinearGradientBrush>
-                            </Border.Background>
-                        </Border>
                         <ContentPresenter Margin="{TemplateBinding Padding}" />
                     </Grid>
                 </ControlTemplate>
@@ -164,7 +155,7 @@
     <Style x:Key="Button.Primary" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
         <Setter Property="Background" Value="{StaticResource Brush.Accent}" />
         <Setter Property="Foreground" Value="{StaticResource Brush.AccentInk}" />
-        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
     <Style x:Key="Button.Glass" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
         <Setter Property="Background" Value="{StaticResource Brush.GlassFill}" />
@@ -195,18 +186,20 @@
 
     <!-- Top navigation item. The sliding glass indicator lives in MainWindow. -->
     <Style x:Key="NavItem" TargetType="RadioButton">
-        <Setter Property="Foreground" Value="{StaticResource Brush.Text3}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Margin" Value="2,0" />
+        <Setter Property="Foreground" Value="{StaticResource Brush.Text2}" />
         <Setter Property="FontFamily" Value="{StaticResource Font.Body}" />
         <Setter Property="FontSize" Value="13" />
         <Setter Property="FontWeight" Value="SemiBold" />
-        <Setter Property="Height" Value="34" />
+        <Setter Property="Height" Value="36" />
         <Setter Property="Padding" Value="16,0" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="RadioButton">
-                    <Border Background="Transparent" Padding="{TemplateBinding Padding}" CornerRadius="17">
+                    <Border Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}" CornerRadius="8">
                         <ContentPresenter VerticalAlignment="Center" TextElement.Foreground="{TemplateBinding Foreground}" />
                     </Border>
                 </ControlTemplate>
@@ -214,10 +207,12 @@
         </Setter>
         <Style.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="{StaticResource Brush.Hover}" />
                 <Setter Property="Foreground" Value="{StaticResource Brush.Text2}" />
             </Trigger>
             <Trigger Property="IsChecked" Value="True">
-                <Setter Property="Foreground" Value="{StaticResource Brush.Text}" />
+                <Setter Property="Foreground" Value="{StaticResource Brush.Accent}" />
+                <Setter Property="Background" Value="{StaticResource Brush.GlassFillStrong}" />
             </Trigger>
         </Style.Triggers>
     </Style>
@@ -317,7 +312,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ToolTip">
-                    <Border Background="#F2121712" BorderBrush="{StaticResource Brush.LineStrong}" BorderThickness="1" CornerRadius="8" Padding="10,6">
+                    <Border Background="#FF22262D" BorderBrush="{StaticResource Brush.LineStrong}" BorderThickness="1" CornerRadius="8" Padding="10,6">
                         <ContentPresenter />
                     </Border>
                 </ControlTemplate>
@@ -337,8 +332,8 @@
                 <Trigger.EnterActions>
                     <BeginStoryboard>
                         <Storyboard>
-                            <DoubleAnimation Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.22" EasingFunction="{StaticResource Ease.Out}" />
-                            <DoubleAnimation Storyboard.TargetProperty="RenderTransform.(TranslateTransform.Y)" From="8" To="0" Duration="0:0:0.3" EasingFunction="{StaticResource Ease.Out}" />
+                            <DoubleAnimation Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.18" EasingFunction="{StaticResource Ease.Out}" />
+                            <DoubleAnimation Storyboard.TargetProperty="RenderTransform.(TranslateTransform.Y)" From="4" To="0" Duration="0:0:0.18" EasingFunction="{StaticResource Ease.Out}" />
                         </Storyboard>
                     </BeginStoryboard>
                 </Trigger.EnterActions>

@@ -3,7 +3,7 @@ using System.Windows.Controls;
 
 namespace EraseLauncher.Controls;
 
-/// <summary>A translucent surface with a light-catching rim. The look lives in Controls.xaml.</summary>
+/// <summary>Rounded panel for launcher content. The look lives in Controls.xaml.</summary>
 public sealed class GlassPanel : ContentControl
 {
     public static readonly DependencyProperty CornerRadiusProperty = DependencyProperty.Register(
