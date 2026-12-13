@@ -4,7 +4,8 @@ namespace EraseLauncher.Services;
 
 public sealed class LoggingService
 {
-    private readonly SemaphoreSlim _gate = new(1, 1);
+    // All launcher services append to the same daily log, even across instances.
+    private static readonly SemaphoreSlim Gate = new(1, 1);
 
     public async Task InfoAsync(string message, CancellationToken cancellationToken = default)
     {
@@ -12,14 +13,14 @@ public sealed class LoggingService
         var line = $"{DateTimeOffset.Now:O} [INFO] {message}{Environment.NewLine}";
         var path = Path.Combine(AppPaths.Logs, $"launcher-{DateTime.UtcNow:yyyy-MM-dd}.log");
 
-        await _gate.WaitAsync(cancellationToken);
+        await Gate.WaitAsync(cancellationToken);
         try
         {
             await File.AppendAllTextAsync(path, line, cancellationToken);
         }
         finally
         {
-            _gate.Release();
+            Gate.Release();
         }
     }
 }
